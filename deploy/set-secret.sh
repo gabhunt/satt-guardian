@@ -41,6 +41,7 @@ open(p, "w").write("\n".join(out) + "\n")
 PY
 chown sattbot:sattbot "$ENV" "$ENV.bak"; chmod 600 "$ENV" "$ENV.bak"
 systemctl restart satt-bot
+systemctl try-restart satt-twitch 2>/dev/null || true
 sleep 10
 journalctl -u satt-bot --since "-15s" --no-pager -o cat | tail -6
 if systemctl is-active --quiet satt-bot && journalctl -u satt-bot --since "-15s" -o cat | grep -q "Connecté en tant que"; then

@@ -1,6 +1,6 @@
 # SaTT Guardian
 
-An open-source Discord bot that keeps a community server safe and alive: it stops crypto scams before anyone sees them, makes new members accept the rules, answers questions from your website (with optional AI), and announces your new posts from YouTube, Facebook, Instagram, Twitch and your site.
+An open-source Discord and Twitch bot that keeps a community server safe and alive: it stops crypto scams before anyone sees them, makes new members accept the rules, answers questions from your website (with optional AI), and announces your new posts from YouTube, Facebook, Instagram, Twitch and your site.
 
 It was built for the [SaTT](https://satt.com) community and is free to reuse on any server (MIT license). 🇫🇷 [Lire en français](README.fr.md)
 
@@ -17,6 +17,7 @@ It was built for the [SaTT](https://satt.com) community and is free to reuse on 
 | **Answers** | Members ask in `#faq` or `#support`, or mention the bot. It answers from your website's FAQ, and with an Anthropic API key, from your whole website with Claude. If it does not know, it gives your support e-mails. English and French. |
 | **Social feed** | New YouTube videos, Twitch lives, Facebook and Instagram posts, any RSS feed (X, TikTok… through an RSS service) and new pages on your website, as cards in `#social-feed`. |
 | **Community** | Levels and XP with role rewards, giveaways, creator showcase with votes, invite tracking, suggestions with votes, support tickets, a weekly report for the staff. |
+| **Twitch chat bot** | Same filters in your Twitch chat (plus hidden links like `site . com`, emote/caps/symbol spam, flood, Twitch spam bots), sanctions warning → 5 min → 15 min → 60 min with an automatic message, scammers banned, every action reported in your Discord staff channel. Answers questions (FAQ + AI), promotes your site, socials, new posts and open campaigns during lives, loyalty points, trivia, duels, custom commands (`!addcom`), quotes, follow/raid/sub thanks. Type `!commands` in chat. |
 | **Commands** | `/ban` `/kick` `/timeout` `/untimeout` `/warn` `/warnings` `/clearwarnings` `/purge` `/lock` `/unlock` `/slowmode` `/userinfo` `/report` `/announce` `/social` `/faq` `/rank` `/leaderboard` `/giveaway` `/invites` `/invite-create` `/backup` `/help` `/ping` |
 
 ## Install it on your server (about 20 minutes)
@@ -130,6 +131,17 @@ Useful commands on the server:
 | See the maintenance log | `journalctl -u satt-bot-daily -u satt-bot-weekly -n 30` |
 
 Run the bot in **one place only**, otherwise it answers twice.
+
+## Twitch chat bot (optional)
+
+A second service, `satt-twitch`, runs on the same server and uses the same settings (`config.twitch` in `src/config.js`).
+
+1. Create a Twitch application at https://dev.twitch.tv/console/apps → *Register Your Application*: any name, OAuth Redirect URL `http://localhost`, category *Chat Bot*, client type *Confidential*. Copy the Client ID and create a Client Secret.
+2. On the server: `echo "CLIENT_ID" | sudo satt-set-secret TWITCH_CLIENT_ID` and `echo "SECRET" | sudo satt-set-secret TWITCH_CLIENT_SECRET`.
+3. `sudo satt-twitch-login`: it shows a code. Open https://www.twitch.tv/activate with the account that will speak in chat (your channel account, or a separate bot account), type the code and allow. No password ever goes through the server.
+4. If you used a separate bot account, make it a moderator: type `/mod botname` in your chat.
+
+Chat commands: `!commands` lists everything. Viewers: `!satt !discord !socials !pools !news !creators !brands !ask <question> !points !top !give !trivia !duel !flip !roll !8ball !uptime !followage !watchtime !quote !rules`. Moderators: `!permit !pardon !warnings !addpoints !so !promo !addquote !delquote !addcom !editcom !delcom`.
 
 ## Options
 

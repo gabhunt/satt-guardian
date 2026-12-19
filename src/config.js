@@ -316,6 +316,74 @@ module.exports = {
     ],
   },
 
+  // Bot du chat Twitch (voir src/twitch/). Service séparé : satt-twitch. Connexion : sudo satt-twitch-login
+  // Reprend les filtres de l'automod Discord (mots interdits, arnaques, liens autorisés, vente, majuscules).
+  twitch: {
+    channel: null, // nom de la chaîne ; null = socials.twitchLogin
+    // Sanctions progressives (mots grossiers, liens, spam…) : un palier de plus à chaque écart.
+    // Au-delà du dernier palier, le dernier est répété. Les arnaques sont bannies tout de suite (banScams).
+    ladder: [
+      { action: 'warn' },
+      { action: 'timeout', seconds: 5 * 60 },
+      { action: 'timeout', seconds: 15 * 60 },
+      { action: 'timeout', seconds: 60 * 60 },
+    ],
+    warnWindowDays: 7, // un écart plus ancien ne compte plus
+    banScams: true,
+    vipCanPostLinks: true,
+    permitSeconds: 60, // !permit pseudo : un lien autorisé pendant 60 s
+    capsMinLength: 15,
+    capsRatio: 0.7,
+    maxEmotes: 12,
+    maxMentions: 4,
+    maxRepeatedChars: 12, // « aaaaaaaaaaaaa »
+    maxSymbolsRatio: 0.5, // messages faits surtout de symboles (ASCII art, zalgo)
+    spam: { intervalMs: 8000, maxMessages: 5, duplicateWindowMs: 60000, maxDuplicates: 2 },
+    // Bots de spam fréquents sur Twitch (vente de viewers, faux « promoteurs »)
+    scamPatterns: [
+      'best viewers', 'cheap viewers', 'buy viewers', 'viewbot', 'view bot', 'wanna become famous', 'want to become famous',
+      'primes and viewers', 'followers, primes', 'followers and viewers', 'streamboo', 'dogehype', 'bigfollows', 'streamrise',
+      'remove the space', 'promote your stream', 'promote your channel', 'boost your stream', 'free followers', 'cheap followers',
+      'onlyfans', 'add me on telegram', 'add me on whatsapp', 'crypto signal', 'guaranteed profit', 'double your crypto', 'claim your prize',
+    ],
+    // Réponses automatiques : questions dans le chat (avec « ? ») et quand on mentionne le bot
+    answerQuestions: true,
+    autoAnswerMinScore: 0.6, // FAQ : seuil pour répondre sans qu'on l'ait demandé
+    // Promotion pendant les lives : un message toutes les N minutes s'il y a eu assez de messages dans le chat
+    promo: { everyMinutes: 12, minChatMessages: 4, announceNews: true },
+    welcomeFollowers: true,
+    thankRaids: true,
+    // Liens courts des commandes !x, !youtube…
+    discordInvite: 'https://discord.gg/ezGa3r2T7C',
+    pages: {
+      creators: 'https://satt.com/creators',
+      brands: 'https://satt.com/advertisers',
+      how: 'https://satt.com/how-it-works',
+      earn: 'https://satt.com/earn',
+      clipping: 'https://satt.com/clipping',
+      nocrypto: 'https://satt.com/no-crypto',
+      create: 'https://satt.com/create',
+    },
+    // Points de fidélité (virtuels, sans valeur) : gagnés en regardant et en participant, pour les jeux et le classement
+    points: { name: 'SaTT points', perTick: 10, activeBonus: 5, tickMinutes: 5, perMessage: 1, follow: 50, sub: 300, perBit: 1, triviaWin: 100, startBalance: 0 },
+    games: { cooldownMs: 20000, minBet: 10, duelTimeoutMs: 60000, triviaSeconds: 45 },
+    // Quiz : réponses tirées de la FAQ officielle de satt.com. Une seule tentative par personne et par question.
+    trivia: [
+      { q: 'Do you need a minimum number of followers to earn on SaTT? (yes/no)', a: ['no', 'non', 'nope'] },
+      { q: 'Name one social network where SaTT creators can get paid for their posts.', a: ['x', 'twitter', 'youtube', 'tiktok', 'instagram'] },
+      { q: 'Do you need crypto or a wallet to use SaTT? (yes/no)', a: ['no', 'non', 'nope'] },
+      { q: 'What % of a post\'s earnings is ready 48 hours after the creator submits it?', a: ['80', '80%'] },
+      { q: 'When a campaign ends, what happens to the brand\'s unspent budget: lost or refunded?', a: ['refunded', 'refund', 'returned', 'back', 'rembourse'] },
+      { q: 'Brands fund "Ad_____" on SaTT. Complete the word!', a: ['adpool', 'adpools', 'ad pool', 'ad pools', 'pool', 'pools'] },
+      { q: 'Clipping campaigns pay clippers per 1,000 ____?', a: ['views', 'view', 'vues'] },
+      { q: 'Which payment provider handles dollar payouts on SaTT?', a: ['stripe'] },
+      { q: 'Can SaTT itself move a campaign\'s locked budget? (yes/no)', a: ['no', 'non', 'nope'] },
+      { q: 'What is the brand fee in % when paying in dollars on SaTT?', a: ['15', '15%'] },
+      { q: 'What checks each post\'s real metrics and scores it for fraud on SaTT? (one word)', a: ['oracle', 'the oracle', 'oracles'] },
+      { q: 'What is SaTT\'s official website?', a: ['satt.com', 'www.satt.com', 'https://satt.com'] },
+    ],
+  },
+
   antiRaid: {
     minAccountAgeDays: 3, // comptes plus récents = suspects
     newAccountAction: 'log', // 'log' ou 'kick'

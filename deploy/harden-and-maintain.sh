@@ -123,6 +123,28 @@ TasksMax=64
 WantedBy=multi-user.target
 EOF
 
+# Bot Twitch : même cage, démarre seulement une fois le compte connecté (sudo satt-twitch-login)
+sed -e 's/SaTT Guardian (bot Discord)/SaTT Guardian (bot Twitch)/' \
+    -e 's#src/index.js#src/twitch/index.js#' \
+    -e 's/^RestartSec=5/RestartSec=30/' \
+    -e 's/^MemoryMax=600M/MemoryMax=300M/' \
+    -e '/^StartLimitIntervalSec=0/a ConditionPathExists=/opt/satt-bot/data/twitch-tokens.json' \
+    /etc/systemd/system/satt-bot.service > /etc/systemd/system/satt-twitch.service
+
+cat > /usr/local/sbin/satt-twitch-login <<'LOGIN'
+#!/bin/bash
+# Connecte le bot Twitch : affiche un code à saisir sur twitch.tv/activate, puis démarre le bot.
+set -euo pipefail
+cd /opt/satt-bot
+sudo -u sattbot node src/twitch/login.js
+systemctl daemon-reload
+systemctl enable satt-twitch >/dev/null 2>&1
+systemctl restart satt-twitch
+sleep 12
+journalctl -u satt-twitch --since "-20s" --no-pager -o cat | tail -8
+LOGIN
+chmod 700 /usr/local/sbin/satt-twitch-login
+
 echo "== 8. Maintenance automatique du bot"
 cat > /usr/local/sbin/satt-bot-maintenance <<'EOF'
 #!/bin/bash
@@ -164,12 +186,13 @@ fi
 
 T=$(date +%s)
 systemctl restart satt-bot
+systemctl try-restart satt-twitch 2>/dev/null || true
 if connected "$T"; then
   log "bot redémarré et connecté"
 elif [ "$MODE" = weekly ] && [ -d /var/backups/satt-bot/node_modules ]; then
   log "le bot ne se connecte plus : retour aux anciennes bibliothèques"
   rm -rf node_modules && cp -a /var/backups/satt-bot/node_modules /var/backups/satt-bot/package-lock.json .
-  T=$(date +%s); systemctl restart satt-bot
+  T=$(date +%s); systemctl restart satt-bot; systemctl try-restart satt-twitch 2>/dev/null || true
   connected "$T" && log "retour arrière réussi" || log "ALERTE : le bot ne se connecte pas"
 else
   log "ALERTE : le bot ne se connecte pas"
@@ -209,5 +232,7 @@ WantedBy=timers.target
 EOF
 systemctl daemon-reload
 systemctl enable --now satt-bot-daily.timer satt-bot-weekly.timer >/dev/null 2>&1
+systemctl enable satt-twitch >/dev/null 2>&1
 systemctl restart satt-bot
+systemctl restart satt-twitch 2>/dev/null || true
 echo "== Terminé"

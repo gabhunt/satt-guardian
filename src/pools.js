@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const config = require('./config');
+const promoFeed = require('./promo-feed');
 
 const cfg = config.pools;
 const stateFile = path.join(__dirname, '..', 'data', 'pools.json');
@@ -71,6 +72,7 @@ async function poll(client) {
   for (const c of campaigns) {
     const blob = `${c.record.name} ${c.meta?.tagline || ''} ${c.meta?.description || ''}`;
     if (!cfg.ignore.test(blob)) {
+      promoFeed.add({ kind: 'pool', platform: 'satt', title: c.record.name, url: `${config.siteUrl}/campaigns/${c.record.adpool}` });
       for (const name of cfg.channels) {
         const channel = guild?.channels.cache.find((ch) => ch.name === name && ch.isTextBased());
         if (!channel) continue;

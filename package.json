@@ -1,7 +1,7 @@
 {
   "name": "satt-guardian",
   "version": "1.0.0",
-  "description": "Open-source Discord moderation and community bot: anti-scam automod, rules onboarding, AI FAQ answers from your website, social feed, levels, tickets.",
+  "description": "Open-source Discord and Twitch moderation and community bot: anti-scam automod, rules onboarding, AI answers from your website, social feed, loyalty points, mini-games, levels, tickets.",
   "main": "src/index.js",
   "private": true,
   "scripts": {
@@ -16,10 +16,15 @@
     "build-badwords": "node src/build-badwords.js",
     "setup-safety": "node src/setup-safety.js",
     "sync-knowledge": "node src/sync-knowledge.js",
-    "setup-discover": "node src/setup-discover.js"
+    "setup-discover": "node src/setup-discover.js",
+    "twitch": "node src/twitch/index.js",
+    "twitch-login": "node src/twitch/login.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
+    "@twurple/api": "^8.2.0",
+    "@twurple/auth": "^8.2.0",
+    "@twurple/eventsub-ws": "^8.2.0",
     "discord.js": "^14.16.3",
     "dotenv": "^16.4.5"
   },

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const config = require('./config');
+const promoFeed = require('./promo-feed');
 
 const cfg = config.socials;
 
@@ -151,6 +152,7 @@ async function announceNew(client, key, platform, items) {
   for (const item of fresh) {
     await post(client, buildPost({ platform, url: item.link, title: item.title, description: item.description, image: item.image }));
     known.push(item.id);
+    promoFeed.add({ kind: 'post', platform, title: item.title, url: item.link });
   }
   if (fresh.length) {
     state.seen[key] = known.slice(-500);

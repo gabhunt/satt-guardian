@@ -1,6 +1,6 @@
 # SaTT Guardian
 
-Un bot Discord open source qui protège et anime un serveur communautaire. Il bloque les arnaques crypto avant que quelqu'un les voie, fait accepter le règlement aux nouveaux, répond aux questions à partir de ton site (avec une IA en option) et annonce tes nouvelles publications YouTube, Facebook, Instagram, Twitch et de ton site.
+Un bot Discord et Twitch open source qui protège et anime un serveur communautaire. Il bloque les arnaques crypto avant que quelqu'un les voie, fait accepter le règlement aux nouveaux, répond aux questions à partir de ton site (avec une IA en option) et annonce tes nouvelles publications YouTube, Facebook, Instagram, Twitch et de ton site.
 
 Il a été créé pour la communauté [SaTT](https://satt.com). Tout le monde peut le réutiliser sur son serveur (licence MIT). 🇬🇧 [English](README.md)
 
@@ -17,6 +17,7 @@ Il a été créé pour la communauté [SaTT](https://satt.com). Tout le monde pe
 | **Réponses** | Les membres posent leur question dans `#faq` ou `#support`, ou mentionnent le bot. Il répond avec la FAQ de ton site ; avec une clé API Anthropic, Claude répond à partir de tout ton site. S'il ne sait pas, il donne tes e-mails de support. Anglais et français. |
 | **Fil des réseaux** | Nouvelles vidéos YouTube, lives Twitch, publications Facebook et Instagram, n'importe quel flux RSS (X, TikTok… via un service RSS) et nouvelles pages de ton site, en cartes dans `#social-feed`. |
 | **Communauté** | Niveaux et XP avec rôles en récompense, concours, vitrine des créateurs avec votes, suivi des invitations, suggestions avec votes, tickets de support, bilan hebdomadaire pour le staff. |
+| **Bot du chat Twitch** | Les mêmes filtres dans ton chat Twitch (plus les liens déguisés `site . com`, le spam d'émotes, de majuscules ou de symboles, le flood, les bots de spam Twitch), sanctions avertissement → 5 min → 15 min → 60 min avec message automatique, escrocs bannis, chaque action notée dans le salon du staff Discord. Répond aux questions (FAQ + IA), fait la promo du site, des réseaux, des nouvelles publications et des campagnes ouvertes pendant les lives, points de fidélité, quiz, duels, commandes perso (`!addcom`), citations, remerciements follows/raids/abonnements. Tape `!commands` dans le chat. |
 | **Commandes** | `/ban` `/kick` `/timeout` `/untimeout` `/warn` `/warnings` `/clearwarnings` `/purge` `/lock` `/unlock` `/slowmode` `/userinfo` `/report` `/announce` `/social` `/faq` `/rank` `/leaderboard` `/giveaway` `/invites` `/invite-create` `/backup` `/help` `/ping` |
 
 ## L'installer sur ton serveur (environ 20 minutes)
@@ -130,6 +131,17 @@ Commandes utiles sur le serveur :
 | Voir le journal de la maintenance | `journalctl -u satt-bot-daily -u satt-bot-weekly -n 30` |
 
 Fais tourner le bot à **un seul endroit**, sinon il répond en double.
+
+## Bot du chat Twitch (facultatif)
+
+Un second service, `satt-twitch`, tourne sur le même serveur avec les mêmes réglages (`config.twitch` dans `src/config.js`).
+
+1. Crée une application Twitch sur https://dev.twitch.tv/console/apps → *Register Your Application* : un nom, OAuth Redirect URL `http://localhost`, catégorie *Chat Bot*, type de client *Confidential*. Copie le Client ID et crée un Client Secret.
+2. Sur le serveur : `echo "CLIENT_ID" | sudo satt-set-secret TWITCH_CLIENT_ID` et `echo "SECRET" | sudo satt-set-secret TWITCH_CLIENT_SECRET`.
+3. `sudo satt-twitch-login` : un code s'affiche. Ouvre https://www.twitch.tv/activate avec le compte qui parlera dans le chat (celui de ta chaîne, ou un compte bot à part), saisis le code et autorise. Aucun mot de passe ne passe par le serveur.
+4. Si tu as pris un compte bot à part, nomme-le modérateur : tape `/mod nomdubot` dans ton chat.
+
+Commandes du chat : `!commands` les liste toutes. Spectateurs : `!satt !discord !socials !pools !news !creators !brands !ask <question> !points !top !give !trivia !duel !flip !roll !8ball !uptime !followage !watchtime !quote !rules`. Modérateurs : `!permit !pardon !warnings !addpoints !so !promo !addquote !delquote !addcom !editcom !delcom`.
 
 ## Options
 
