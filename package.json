@@ -1,0 +1,38 @@
+{
+  "name": "satt-guardian",
+  "version": "1.0.0",
+  "description": "Open-source Discord moderation and community bot: anti-scam automod, rules onboarding, AI FAQ answers from your website, social feed, levels, tickets.",
+  "main": "src/index.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy-commands.js",
+    "setup-onboarding": "node src/setup-onboarding.js",
+    "sync-faq": "node src/sync-faq.js",
+    "setup-faq": "node src/setup-faq.js",
+    "setup-support": "node src/setup-support.js",
+    "setup-automod": "node src/setup-automod.js",
+    "setup-community": "node src/setup-community.js",
+    "build-badwords": "node src/build-badwords.js",
+    "setup-safety": "node src/setup-safety.js",
+    "sync-knowledge": "node src/sync-knowledge.js",
+    "setup-discover": "node src/setup-discover.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "an-array-of-english-words": "2.0.0",
+    "naughty-words": "1.2.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gabhunt/satt-guardian.git"
+  }
+}

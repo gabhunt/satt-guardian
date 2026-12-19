@@ -1,0 +1,112 @@
+[
+  {
+    "q": "Do I need a minimum number of followers to earn?",
+    "a": "No. Any real, verified account can join an open pool. What you earn depends on the pool: a fixed price per post (by audience size), a price per 1,000 views, prizes, or clips.",
+    "url": "https://satt.com/"
+  },
+  {
+    "q": "Which social networks are supported?",
+    "a": "X, YouTube, TikTok and Instagram — the networks we can measure today. Facebook and LinkedIn are used to sign in only. Each pool shows the networks it accepts.",
+    "url": "https://satt.com/"
+  },
+  {
+    "q": "How and when do I get paid?",
+    "a": "After you submit your post, we check its real results. 80% of what you earned is ready 48 hours after you submit; the last 20% after the final check. You claim it from My posts.",
+    "url": "https://satt.com/"
+  },
+  {
+    "q": "What does it cost brands?",
+    "a": "One clear fee and nothing else: 15% when you pay in dollars; in crypto, 5% in SaTT and 15% in other accepted tokens. Unspent budget is refunded after the pool ends.",
+    "url": "https://satt.com/"
+  },
+  {
+    "q": "Who holds the money?",
+    "a": "The pool itself. The budget is locked when you fund it and can only leave as a verified creator reward or as your refund. Nobody, not even SaTT, can move it elsewhere.",
+    "url": "https://satt.com/"
+  },
+  {
+    "q": "Can SaTT touch the campaign budget?",
+    "a": "No. The budget is locked in the campaign contract and can only leave as a creator payment or a refund of what was not spent.",
+    "url": "https://satt.com/how-it-works"
+  },
+  {
+    "q": "Pay per post or pay per performance — which should I pick?",
+    "a": "You don’t have to: the AI picks a mix from your goal (for a launch, 60% per post, 25% per performance and 15% for a Quest). Per post gives creators certainty; per performance rewards reach. You can change it on the review screen.",
+    "url": "https://satt.com/how-it-works"
+  },
+  {
+    "q": "Can someone earn with an account they don’t own?",
+    "a": "No. A network counts only once it is verified on a SaTT account (sign-in with the network, or a code in the bio), and one network belongs to one account only.",
+    "url": "https://satt.com/how-it-works"
+  },
+  {
+    "q": "What happens to budget that is not spent?",
+    "a": "It goes back to the brand when the campaign ends — to the dollar balance or the wallet.",
+    "url": "https://satt.com/how-it-works"
+  },
+  {
+    "q": "When do creators get paid?",
+    "a": "80% of what a post earned, 48 hours after you submit it; the remaining 20% after the final check. This applies to every reward, fixed price or performance. Every post and its status is in My posts.",
+    "url": "https://satt.com/how-it-works"
+  },
+  {
+    "q": "Do I need crypto or a wallet?",
+    "a": "No. Your account is your e-mail address and your balance is in dollars. The crypto edition of SaTT still exists alongside, for people who prefer it.",
+    "url": "https://satt.com/no-crypto"
+  },
+  {
+    "q": "How are posts validated?",
+    "a": "The same Oracle as the crypto edition reads each post’s real metrics and scores it for fraud. Suspicious posts go to the AdPool owner, who approves or rejects them.",
+    "url": "https://satt.com/no-crypto"
+  },
+  {
+    "q": "What happens to the budget I don’t spend?",
+    "a": "When you close an AdPool, everything that wasn’t paid out returns to your balance. If nobody has posted yet, the fee is refunded too.",
+    "url": "https://satt.com/no-crypto"
+  },
+  {
+    "q": "How do creators get paid?",
+    "a": "Rewards are credited to their balance. They connect a bank account once through Stripe and withdraw from the minimum amount.",
+    "url": "https://satt.com/no-crypto"
+  },
+  {
+    "q": "Is my money safe?",
+    "a": "Payments go through Stripe, a regulated payment provider. Your balance is prepaid service credit you spend on SaTT; it doesn’t earn interest.",
+    "url": "https://satt.com/no-crypto"
+  },
+  {
+    "q": "I’m a streamer — how does paying clippers work?",
+    "a": "You fund a budget and set what you pay per 1,000 views. Clippers cut your streams and VODs, post the clips from their own accounts, and are paid automatically from your budget as their views are measured.",
+    "url": "https://satt.com/clipping"
+  },
+  {
+    "q": "How much should I pay per 1,000 views?",
+    "a": "A good start is around $1 per 1,000 views. A higher rate attracts more clippers. Once the campaign is live you can raise it, never lower it — clippers keep the terms they joined on.",
+    "url": "https://satt.com/clipping"
+  },
+  {
+    "q": "Do I have to find clippers myself?",
+    "a": "No. Your campaign is listed on the clipping jobs page, where verified clippers join on their own. You can also share the link with your community or your editors.",
+    "url": "https://satt.com/clipping"
+  },
+  {
+    "q": "Can I choose which parts of my stream get clipped?",
+    "a": "Yes: allowed segments (timestamps), clip length, required hashtags, your @ and a credit line, do / don’t rules — and manual approval if you want to see every clip first.",
+    "url": "https://satt.com/clipping"
+  },
+  {
+    "q": "What stops fake views and stolen clips?",
+    "a": "Only the proven owner of an account is paid. Re-uploads of another clipper’s clip are refused, bought views are filtered, and 20% of each payout waits for a final check after the campaign.",
+    "url": "https://satt.com/clipping"
+  },
+  {
+    "q": "What happens to the budget I don’t use?",
+    "a": "It comes back to you when the campaign ends. You only pay for views that were actually measured.",
+    "url": "https://satt.com/clipping"
+  },
+  {
+    "q": "Which streams and networks work?",
+    "a": "Sources: YouTube videos and lives, Twitch VODs, podcasts. Clips go to TikTok, YouTube Shorts, Instagram Reels and X — wherever views can be measured.",
+    "url": "https://satt.com/clipping"
+  }
+]

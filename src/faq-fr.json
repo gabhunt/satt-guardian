@@ -1,0 +1,90 @@
+{
+  "Do I need a minimum number of followers to earn?": {
+    "q": "Faut-il un nombre minimum d'abonnés pour gagner de l'argent ?",
+    "a": "Non. Tout compte réel et vérifié peut rejoindre une pool ouverte. Ce que tu gagnes dépend de la pool : un prix fixe par publication (selon la taille de ton audience), un prix pour 1 000 vues, des lots ou des clips."
+  },
+  "Which social networks are supported?": {
+    "q": "Quels réseaux sociaux sont pris en charge ?",
+    "a": "X, YouTube, TikTok et Instagram : les réseaux que nous savons mesurer aujourd'hui. Facebook et LinkedIn servent uniquement à se connecter. Chaque pool indique les réseaux qu'elle accepte."
+  },
+  "How and when do I get paid?": {
+    "q": "Comment et quand suis-je payé ?",
+    "a": "Après l'envoi de ta publication, nous vérifions ses résultats réels. 80 % de ce que tu as gagné est disponible 48 heures après l'envoi ; les 20 % restants après la vérification finale. Tu récupères tes gains depuis « My posts »."
+  },
+  "What does it cost brands?": {
+    "q": "Combien ça coûte aux marques ? Quels sont les frais ?",
+    "a": "Des frais clairs et rien d'autre : 15 % quand tu paies en dollars ; en crypto, 5 % en SaTT et 15 % dans les autres tokens acceptés. Le budget non dépensé est remboursé à la fin de la pool."
+  },
+  "Who holds the money?": {
+    "q": "Qui détient l'argent ?",
+    "a": "La pool elle-même. Le budget est verrouillé au moment où tu la finances et ne peut en sortir que comme récompense d'un créateur vérifié ou comme remboursement pour toi. Personne, pas même SaTT, ne peut le déplacer ailleurs."
+  },
+  "Can SaTT touch the campaign budget?": {
+    "q": "SaTT peut-il toucher au budget de la campagne ?",
+    "a": "Non. Le budget est verrouillé dans le contrat de la campagne et ne peut en sortir que comme paiement d'un créateur ou comme remboursement de ce qui n'a pas été dépensé."
+  },
+  "Pay per post or pay per performance — which should I pick?": {
+    "q": "Paiement par publication ou à la performance : que choisir ?",
+    "a": "Tu n'as pas à choisir : l'IA compose un mélange selon ton objectif (pour un lancement, 60 % par publication, 25 % à la performance et 15 % pour une Quest). Le paiement par publication donne de la certitude aux créateurs ; la performance récompense la portée. Tu peux le modifier sur l'écran de validation."
+  },
+  "Can someone earn with an account they don’t own?": {
+    "q": "Peut-on gagner de l'argent avec un compte qui ne nous appartient pas ?",
+    "a": "Non. Un réseau ne compte qu'une fois vérifié sur un compte SaTT (connexion avec le réseau, ou un code dans la bio), et un réseau n'appartient qu'à un seul compte."
+  },
+  "What happens to budget that is not spent?": {
+    "q": "Que devient le budget qui n'est pas dépensé ?",
+    "a": "Il revient à la marque à la fin de la campagne : sur son solde en dollars ou sur son wallet."
+  },
+  "When do creators get paid?": {
+    "q": "Quand les créateurs sont-ils payés ?",
+    "a": "80 % de ce qu'une publication a rapporté, 48 heures après son envoi ; les 20 % restants après la vérification finale. Cela vaut pour toutes les récompenses, prix fixe ou performance. Chaque publication et son statut se trouvent dans « My posts »."
+  },
+  "Do I need crypto or a wallet?": {
+    "q": "Ai-je besoin de crypto ou d'un wallet (portefeuille) ?",
+    "a": "Non. Ton compte, c'est ton adresse e-mail, et ton solde est en dollars. L'édition crypto de SaTT existe toujours en parallèle, pour ceux qui la préfèrent."
+  },
+  "How are posts validated?": {
+    "q": "Comment les publications sont-elles validées ?",
+    "a": "Le même Oracle que celui de l'édition crypto lit les statistiques réelles de chaque publication et lui attribue un score de fraude. Les publications suspectes sont transmises au propriétaire de l'AdPool, qui les approuve ou les refuse."
+  },
+  "What happens to the budget I don’t spend?": {
+    "q": "Que devient le budget que je ne dépense pas ?",
+    "a": "Quand tu fermes une AdPool, tout ce qui n'a pas été versé revient sur ton solde. Si personne n'a encore publié, les frais sont remboursés aussi."
+  },
+  "How do creators get paid?": {
+    "q": "Comment les créateurs sont-ils payés ? Comment retirer ses gains ?",
+    "a": "Les récompenses sont créditées sur leur solde. Ils connectent un compte bancaire une seule fois via Stripe et retirent leur argent à partir du montant minimum."
+  },
+  "Is my money safe?": {
+    "q": "Mon argent est-il en sécurité ?",
+    "a": "Les paiements passent par Stripe, un prestataire de paiement réglementé. Ton solde est un crédit de service prépayé que tu dépenses sur SaTT ; il ne rapporte pas d'intérêts."
+  },
+  "I’m a streamer — how does paying clippers work?": {
+    "q": "Je suis streamer : comment fonctionne le paiement des clippers ?",
+    "a": "Tu finances un budget et tu fixes ce que tu paies pour 1 000 vues. Les clippers découpent tes streams et tes VOD, publient les clips depuis leurs propres comptes et sont payés automatiquement sur ton budget à mesure que leurs vues sont mesurées."
+  },
+  "How much should I pay per 1,000 views?": {
+    "q": "Combien payer pour 1 000 vues ?",
+    "a": "Un bon départ se situe autour de 1 $ pour 1 000 vues. Un tarif plus élevé attire plus de clippers. Une fois la campagne en ligne, tu peux l'augmenter, jamais le baisser : les clippers gardent les conditions auxquelles ils ont rejoint la campagne."
+  },
+  "Do I have to find clippers myself?": {
+    "q": "Dois-je trouver les clippers moi-même ?",
+    "a": "Non. Ta campagne est listée sur la page des missions de clipping, où des clippers vérifiés la rejoignent d'eux-mêmes. Tu peux aussi partager le lien avec ta communauté ou tes monteurs."
+  },
+  "Can I choose which parts of my stream get clipped?": {
+    "q": "Puis-je choisir quelles parties de mon stream sont clippées ?",
+    "a": "Oui : segments autorisés (timestamps), durée des clips, hashtags obligatoires, ton @ et une ligne de crédit, règles à faire / à ne pas faire, et la validation manuelle si tu veux voir chaque clip avant."
+  },
+  "What stops fake views and stolen clips?": {
+    "q": "Qu'est-ce qui empêche les fausses vues et les clips volés ?",
+    "a": "Seul le propriétaire prouvé d'un compte est payé. Les remises en ligne du clip d'un autre clippeur sont refusées, les vues achetées sont filtrées, et 20 % de chaque paiement attend une vérification finale après la campagne."
+  },
+  "What happens to the budget I don’t use?": {
+    "q": "Que devient le budget que je n'utilise pas ?",
+    "a": "Il te revient à la fin de la campagne. Tu ne paies que les vues réellement mesurées."
+  },
+  "Which streams and networks work?": {
+    "q": "Quels streams et quels réseaux fonctionnent ?",
+    "a": "Sources : vidéos et lives YouTube, VOD Twitch, podcasts. Les clips vont sur TikTok, YouTube Shorts, Instagram Reels et X : partout où les vues peuvent être mesurées."
+  }
+}

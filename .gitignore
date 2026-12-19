@@ -1,0 +1,5 @@
+node_modules/
+.env
+data/
+src/knowledge.txt
+config.local.js

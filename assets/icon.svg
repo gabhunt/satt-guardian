@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f62054"/><stop offset="1" stop-color="#4048ff"/>
+  </linearGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="90"/></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="26" flood-color="#000" flood-opacity=".45"/></filter>
+    <radialGradient id="bg" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#2a3052"/><stop offset="1" stop-color="#0d0f1c"/></radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="300" cy="330" r="230" fill="#f62054" opacity=".35" filter="url(#blur)"/>
+  <circle cx="740" cy="720" r="250" fill="#4048ff" opacity=".45" filter="url(#blur)"/>
+  
+  <g filter="url(#shadow)">
+    <path d="M512 150 L800 262 V500 C800 690 680 822 512 890 C344 822 224 690 224 500 V262 Z" fill="url(#brand)"/>
+    <path d="M512 150 L800 262 V500 C800 690 680 822 512 890 C344 822 224 690 224 500 V262 Z" fill="url(#shine)"/>
+    <path d="M512 150 L800 262 V500 C800 690 680 822 512 890 C344 822 224 690 224 500 V262 Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="10"/>
+  </g>
+  <g transform="translate(310 312) scale(8.1)"><path d="M13.8253 18.3215H13.7239C15.798 14.2447 20.0332 11.4511 24.9209 11.4511C28.0738 11.4511 30.9545 12.6129 33.1593 14.532H33.2363H38.2405C35.2777 10.3738 30.4159 7.6615 24.9209 7.6615C16.5351 7.6615 9.62526 13.9766 8.68625 22.1111L19.2374 22.1103V25.899H8.68457L8.68876 25.9283C8.84205 27.2351 9.14947 28.4941 9.59175 29.6886H19.2357V39.3325C20.4378 39.7782 21.7085 40.0873 23.0244 40.2397V29.6894H26.8132V40.2405C28.13 40.0881 29.3999 39.7798 30.6019 39.3334V29.6886H40.2459C40.9026 27.9186 41.2611 26.0037 41.2611 24.005C41.2611 22.0064 40.9026 20.0915 40.2459 18.3215H38.0018H13.8253ZM26.814 25.8998H23.0253V22.1111H26.814V25.8998ZM37.3316 25.8998H30.6036V22.1111H37.3316C37.4255 22.7293 37.474 23.3617 37.474 24.0059C37.474 24.6492 37.4255 25.2816 37.3316 25.8998Z" fill="#fff"/><path d="M24.9081 0.0446167C11.6748 0.0446167 0.947754 10.7725 0.947754 24.005C0.947754 37.2375 11.6748 47.9654 24.9081 47.9654C38.1415 47.9654 48.8685 37.2375 48.8685 24.005C48.8685 10.7725 38.1415 0.0446167 24.9081 0.0446167ZM24.9081 44.1699C13.7715 44.1699 4.74318 35.1417 4.74318 24.005C4.74318 12.8683 13.7715 3.84005 24.9081 3.84005C36.0448 3.84005 45.0731 12.8683 45.0731 24.005C45.0731 35.1417 36.0448 44.1699 24.9081 44.1699Z" fill="#fff"/></g>
+</svg>
