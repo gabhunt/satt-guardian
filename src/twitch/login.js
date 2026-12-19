@@ -17,6 +17,7 @@ const SCOPES = [
   'moderator:manage:automod_settings',
   'moderator:manage:blocked_terms',
   'moderator:manage:shoutouts',
+  'moderator:manage:chat_settings',
 ].join(' ');
 
 const file = path.join(__dirname, '..', '..', 'data', 'twitch-tokens.json');

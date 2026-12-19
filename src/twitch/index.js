@@ -76,6 +76,9 @@ const asBot = (fn) => api.asUser(botId, fn);
 const queue = [];
 // Messages envoyés par le bot : reconnus à leur texte (utile si le bot parle avec le compte de la chaîne)
 const sent = new Map();
+const botTimes = []; // heures des messages du bot (5 dernières minutes)
+const humanTimes = [];
+let lastBotAt = 0;
 setInterval(() => {
   for (const [t, at] of sent) if (Date.now() - at > 60000) sent.delete(t);
 }, 30000).unref();
@@ -91,6 +94,8 @@ async function drain() {
   while (queue.length) {
     const { clean, replyTo } = queue.shift();
     sent.set(clean, Date.now());
+    botTimes.push(Date.now());
+    lastBotAt = Date.now();
     await asBot((ctx) => ctx.chat.sendChatMessage(channelId, clean, replyTo ? { replyParentMessageId: replyTo } : undefined)).catch((e) => console.error(`Twitch say: ${e.message}`));
     await sleep(1100);
   }
@@ -129,7 +134,9 @@ async function punish(e, hit) {
     notModWarned = true;
   });
 
+  if (hit.young && /^links/.test(hit.reason)) hit = { ...hit, scam: true, reason: 'brand-new account posting links (spam bot)' };
   if (hit.scam && tw.banScams) {
+    session.sanctions++;
     await asBot((ctx) => ctx.moderation.banUser(channelId, { userId: e.chatterId, reason: `SaTT Guardian: ${hit.reason}` })).catch(() => {});
     say(`🔨 ${name} was banned: ${hit.reason}. Never click links from strangers. The SaTT team never DMs you first.`);
     return discordLog('ban', [{ name: 'User', value: `${e.chatterName} (${e.chatterId})`, inline: true }, { name: 'Reason', value: hit.reason, inline: true }, { name: 'Message', value: e.messageText }], 0xe74c3c);
@@ -140,7 +147,12 @@ async function punish(e, hit) {
   list.push({ t: Date.now(), reason: hit.reason });
   store.touch('warnings');
   const n = list.length;
-  const step = tw.ladder[Math.min(n, tw.ladder.length) - 1];
+  sanctionTimes.push({ t: Date.now(), user: e.chatterId });
+  checkSpamWave();
+  session.sanctions++;
+  let step = tw.ladder[Math.min(n, tw.ladder.length) - 1];
+  // Compte tout neuf : pas de simple avertissement (les bots de spam créent des comptes jetables)
+  if (hit.young && step.action === 'warn') step = { action: 'timeout', seconds: tw.newAccountTimeoutSeconds };
   const next = tw.ladder[Math.min(n + 1, tw.ladder.length) - 1];
 
   if (step.action === 'timeout') {
@@ -177,14 +189,25 @@ async function answer(e, question, { force = false } = {}) {
 // ---------- Promotion : AdPools ouvertes ----------
 let poolsCache = { t: 0, list: [] };
 async function openPools() {
-  if (Date.now() - poolsCache.t < 10 * 60000) return poolsCache.list;
+  if (Date.now() - poolsCache.t < 3 * 60000) return poolsCache.list;
   const { total } = await fetchPools(0, 1);
   const { campaigns } = await fetchPools(Math.max(0, total - 100), 100);
   const now = Date.now() / 1000;
   const list = campaigns
     .filter((c) => !c.info?.finalized && Number(c.info?.endDate) > now && !config.pools.ignore.test(`${c.record.name} ${c.meta?.tagline || ''} ${c.meta?.description || ''}`))
     .reverse()
-    .map((c) => ({ name: c.record.name, url: `${config.siteUrl}/campaigns/${c.record.adpool}`, bounty: c.info.isBounty }));
+    .map((c) => {
+      const total = Number(BigInt(c.info.totalRewardPool || 0) / 10n ** 12n);
+      const paid = Number(BigInt(c.info.distributed || 0) / 10n ** 12n);
+      return {
+        name: c.record.name,
+        url: `${config.siteUrl}/campaigns/${c.record.adpool}`,
+        bounty: c.info.isBounty,
+        joined: Number(c.info.participantCount) || 0,
+        paidPct: total > 0 ? Math.round((paid / total) * 100) : 0,
+        ends: Number(c.info.endDate) * 1000,
+      };
+    });
   poolsCache = { t: Date.now(), list };
   return list;
 }
@@ -201,7 +224,7 @@ const PROMOS = [
     const pools = await openPools().catch(() => []);
     if (!pools.length) return null;
     const p = pick(pools.slice(0, 5));
-    return `💰 Open campaign right now: "${p.name}" ${p.bounty ? '(paid per post)' : '(paid per performance)'}. Join → ${link(p.url)}  ·  All campaigns: !pools`;
+    return `💰 Open campaign: "${p.name}" ${p.bounty ? '(paid per post)' : '(paid per performance)'}${p.joined ? `, ${p.joined} creator${p.joined > 1 ? 's' : ''} already in` : ''}, ends in ${fmtDuration(p.ends - Date.now())}. Join → ${link(p.url)} · All: !pools`;
   },
   async () => `📲 Follow SaTT everywhere: ${socialsLine()}`,
   async () => `🎥 Creator? Get paid for your posts, per view or per clip, even with a small audience. → ${link(tw.pages.creators)}`,
@@ -214,11 +237,27 @@ const PROMOS = [
   async () => `🤖 I'm SaTT Guardian! Ask me anything about SaTT (!ask), earn ${P.name} just by watching (!points) and play !trivia. All commands: !commands`,
   async () => `📣 Brand? Fund an AdPool and only pay for verified results. Unspent budget comes back to you. → ${link(tw.pages.brands)}`,
   async () => (startTrivia(), null),
+  async () => {
+    const pools = await openPools().catch(() => []);
+    const hot = [...pools].sort((a, b) => b.joined - a.joined)[0];
+    if (!hot?.joined) return null;
+    return `🔥 Most popular campaign: "${hot.name}", ${hot.joined} creators in and ${hot.paidPct}% of the budget already paid out. Your turn → ${link(hot.url)}`;
+  },
   async () => `✂️ Streamers: get clipped! Pay clippers per 1,000 views, they post your best moments for you → ${link(tw.pages.clipping)}`,
 ];
 let chatSincePromo = 0;
+let nextPromoAt = 0;
+const scheduleNext = () => (nextPromoAt = Date.now() + (tw.promo.everySeconds + (Math.random() * 2 - 1) * tw.promo.jitterSeconds) * 1000);
 async function promoTick(force = false) {
-  if (!force && (!live || chatSincePromo < tw.promo.minChatMessages)) return;
+  if (!force) {
+    const pr = tw.promo;
+    if (!live || Date.now() < nextPromoAt || chatSincePromo < pr.minChatMessages) return;
+    if (poll || trivia || giveaway || Date.now() - lastBotAt < pr.quietAfterBotSeconds * 1000) return;
+    while (botTimes.length && Date.now() - botTimes[0] > 300000) botTimes.shift();
+    while (humanTimes.length && Date.now() - humanTimes[0] > 300000) humanTimes.shift();
+    if (botTimes.length + 1 > humanTimes.length * pr.maxBotShare) return; // chat calme : le bot laisse la place
+  }
+  scheduleNext();
   for (let tries = 0; tries < PROMOS.length; tries++) {
     const i = state.promoIndex++ % PROMOS.length;
     store.touch('state');
@@ -265,9 +304,9 @@ async function pointsTick() {
 
 // ---------- Mini-jeux ----------
 let trivia = null; // { q, a, tried:Set, timer }
-function startTrivia() {
+function startTrivia(custom) {
   if (trivia || !tw.trivia.length) return;
-  const item = tw.trivia[Math.floor(Math.random() * tw.trivia.length)];
+  const item = custom || tw.trivia[Math.floor(Math.random() * tw.trivia.length)];
   trivia = { ...item, tried: new Set() };
   say(`🧠 SaTT TRIVIA (${tw.games.triviaSeconds}s, ${P.triviaWin} ${P.name}, one try each): ${item.q}`);
   trivia.timer = setTimeout(() => {
@@ -303,6 +342,29 @@ function parseBet(arg, balance) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+// ---------- Sondages ----------
+let poll = null; // { q, opts, votes: Map(id → index), timer }
+let giveaway = null; // { prize, entrants: Map(id → nom) }
+function castVote(e, raw) {
+  if (!poll) return;
+  const n = parseInt(raw, 10);
+  if (!(n >= 1 && n <= poll.opts.length)) return;
+  poll.votes.set(e.chatterId, n - 1); // on peut changer d'avis, un seul vote compte
+}
+function endPoll() {
+  if (!poll) return;
+  clearTimeout(poll.timer);
+  const counts = poll.opts.map(() => 0);
+  for (const i of poll.votes.values()) counts[i]++;
+  const total = poll.votes.size;
+  const best = Math.max(...counts);
+  const res = poll.opts.map((o, i) => `${o} ${total ? Math.round((counts[i] / total) * 100) : 0}% (${counts[i]})`).join(' · ');
+  const winners = poll.opts.filter((o, i) => counts[i] === best && best > 0);
+  announce(`📊 Results: ${poll.q} → ${res}${winners.length ? ` · Winner: ${winners.join(' & ')}` : ''} (${total} vote${total > 1 ? 's' : ''})`, 'blue');
+  discordLog('poll', [{ name: 'Question', value: poll.q }, { name: 'Results', value: res }], 0x3498db);
+  poll = null;
+}
+
 // ---------- Commandes ----------
 const fmtDuration = (ms) => {
   const m = Math.floor(ms / 60000);
@@ -312,7 +374,7 @@ const fmtDuration = (ms) => {
 };
 
 const BUILTIN = {
-  commands: { help: 'list of commands', run: () => say(`🤖 SaTT: !satt !discord !socials !pools !news !creators !brands !clipping !ask <question> · ${P.name}: !points !top !give · Games: !trivia !duel !flip !roll !8ball · Stats: !uptime !followage !watchtime · !quote !rules${Object.keys(customs).length ? ' · More: ' + Object.keys(customs).map((c) => '!' + c).join(' ') : ''}`) },
+  commands: { help: 'list of commands', run: () => say(`🤖 SaTT: !satt !discord !socials !pools !news !creators !brands !clipping !ask <question> · ${P.name}: !points !top !give · Fun: !trivia !duel !flip !roll !8ball !vote !join · Stats: !stats !uptime !followage !watchtime · !quote !rules${Object.keys(customs).length ? ' · More: ' + Object.keys(customs).map((c) => '!' + c).join(' ') : ''}`) },
   satt: { run: () => say(`SaTT connects brands and creators: brands fund AdPools and only pay for verified results; creators get paid per post, per view, prizes or clips. No crypto needed. → ${link(config.siteUrl)}`) },
   site: { alias: 'satt' },
   web: { alias: 'satt' },
@@ -342,7 +404,7 @@ const BUILTIN = {
     run: async () => {
       const pools = await openPools().catch(() => []);
       if (!pools.length) return say(`No open campaign right now. See them all → ${link(config.siteUrl)}`);
-      say(`💰 Open campaigns: ${pools.slice(0, 3).map((p) => `${p.name} → ${link(p.url)}`).join(' | ')}${pools.length > 3 ? ` (+${pools.length - 3} more on ${link(config.siteUrl)})` : ''}`);
+      say(`💰 ${pools.length} open campaign${pools.length > 1 ? 's' : ''}: ${pools.slice(0, 3).map((p) => `${p.name} (${p.joined} in, ${p.paidPct}% paid) → ${link(p.url)}`).join(' | ')}${pools.length > 3 ? ` · more on ${link(config.siteUrl)}` : ''}`);
     },
   },
   adpools: { alias: 'pools' },
@@ -403,7 +465,15 @@ const BUILTIN = {
       say(f ? `💜 ${t.name} has been following for ${fmtDuration(Date.now() - f.followDate.getTime())}.` : `${t.name} doesn't follow yet. Hit the 💜 Follow button!`);
     },
   },
-  trivia: { mod: false, run: () => (trivia ? say(`Current question: ${trivia.q}`) : startTrivia()) },
+  // !trivia = question SaTT au hasard · modérateurs : !trivia Question ? | réponse1, réponse2
+  trivia: {
+    run: (e, args, isMod) => {
+      if (trivia) return say(`Current question: ${trivia.q}`);
+      const [q, a] = args.join(' ').split('|').map((x) => x.trim());
+      if (isMod && q && a) return startTrivia({ q, a: a.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean) });
+      startTrivia();
+    },
+  },
   quiz: { alias: 'trivia' },
   roll: {
     run: (e, args) => {
@@ -464,6 +534,56 @@ const BUILTIN = {
       say(`💬 #${i + 1}: "${quotes[i].text}" (${quotes[i].date})`);
     },
   },
+  poll: {
+    mod: true,
+    run: (e, args) => {
+      if (poll) return say('A poll is already running: !endpoll to close it.');
+      const [q, ...opts] = args.join(' ').split('|').map((x) => x.trim()).filter(Boolean);
+      if (!q || opts.length < 2 || opts.length > 6) return say('Usage: !poll Question? | option 1 | option 2 (up to 6)');
+      poll = { q, opts, votes: new Map() };
+      poll.timer = setTimeout(endPoll, tw.pollSeconds * 1000);
+      announce(`📊 POLL: ${q} → ${opts.map((o, i) => `${i + 1}) ${o}`).join('  ')}. Type the number to vote! (${tw.pollSeconds}s)`, 'blue');
+    },
+  },
+  sondage: { alias: 'poll' },
+  endpoll: { mod: true, run: () => endPoll() },
+  vote: { run: (e, args) => castVote(e, args[0]) },
+  giveaway: {
+    mod: true,
+    run: (e, args) => {
+      if (giveaway) return say(`🎁 Giveaway running for "${giveaway.prize}": ${giveaway.entrants.size} entries. !draw to pick a winner.`);
+      giveaway = { prize: args.join(' ') || 'a SaTT surprise', entrants: new Map() };
+      announce(`🎁 GIVEAWAY: ${giveaway.prize}! Type !join to enter. Good luck 💜`, 'green');
+    },
+  },
+  concours: { alias: 'giveaway' },
+  join: {
+    run: (e) => {
+      if (!giveaway || giveaway.entrants.has(e.chatterId)) return;
+      giveaway.entrants.set(e.chatterId, e.chatterDisplayName);
+    },
+  },
+  draw: {
+    mod: true,
+    run: () => {
+      if (!giveaway) return say('No giveaway running: !giveaway prize');
+      const names = [...giveaway.entrants.values()];
+      if (!names.length) return say('Nobody joined yet. Type !join!');
+      const winner = pick(names);
+      announce(`🎉 And the winner of "${giveaway.prize}" is… @${winner}! Congratulations! (${names.length} entries)`, 'green');
+      discordLog('giveaway', [{ name: 'Prize', value: giveaway.prize, inline: true }, { name: 'Winner', value: winner, inline: true }, { name: 'Entries', value: names.length, inline: true }], 0x2ecc71);
+      giveaway = null;
+    },
+  },
+  stats: {
+    run: () => {
+      if (!live) return say(`Offline right now. ${Object.keys(viewers).length} viewers have earned ${P.name} so far. Top: !top`);
+      const top = [...session.perUser.entries()].sort((a, b) => b[1] - a[1])[0];
+      say(`📈 This live: ${fmtDuration(Date.now() - live.startDate.getTime())}, ${session.messages} messages from ${session.chatters.size} chatters, ${session.follows} new followers${top ? `, top chatter ${viewers[top[0]]?.name || '?'} (${top[1]})` : ''}.`);
+    },
+  },
+  commandes: { alias: 'commands' },
+  aide: { alias: 'commands' },
   lurk: { run: (e) => say(`👀 ${e.chatterDisplayName} is lurking. Enjoy the stream, you still earn ${P.name}!`) },
 
   // --- Modérateurs ---
@@ -576,9 +696,9 @@ async function runCommand(e, isMod) {
   if (!cmd || (cmd.mod && !isMod)) return;
   // Même commande au plus toutes les 5 s (sauf pour les modérateurs), pour éviter le spam du bot
   const k = `${name}`;
-  if (!isMod && Date.now() - (lastCmd.get(k) || 0) < 5000 && !['accept', 'decline', 'flip', 'give', 'duel'].includes(name)) return;
+  if (!isMod && Date.now() - (lastCmd.get(k) || 0) < 5000 && !['accept', 'decline', 'flip', 'give', 'duel', 'join', 'vote', 'points', 'watchtime', 'followage'].includes(name)) return;
   lastCmd.set(k, Date.now());
-  await cmd.run(e, args);
+  await cmd.run(e, args, isMod);
 }
 
 // ---------- Messages du chat ----------
@@ -590,16 +710,26 @@ async function onMessage(e) {
   const isMod = 'broadcaster' in badges || 'moderator' in badges;
   const text = e.messageText || '';
 
+  trackRate();
   if (!isMod) {
+    if (tw.impersonation.test(e.chatterName) && e.chatterId !== channelId) return punish(e, { reason: 'account impersonating the SaTT team', scam: true });
+    const young = await isYoungAccount(e.chatterId);
     const login = e.chatterName.toLowerCase();
     const permitted = (permits.get(login) || 0) > Date.now();
-    let hit = isFlood(e.chatterId, text) ? { reason: 'spam / flood' } : null;
+    // Les commandes et les votes ne comptent pas comme du flood (ils ont leurs propres limites)
+    const counts = !text.startsWith('!') && !(poll && /^\s*[1-9]\s*$/.test(text));
+    let hit = counts && isFlood(e.chatterId, text) ? { reason: 'spam / flood' } : null;
     hit ||= detect(text, e.messageParts || [], { vip: 'vip' in badges, permitted });
-    if (hit) return punish(e, hit);
+    if (hit) return punish(e, { ...hit, young });
     if (permitted && /\.[a-z]{2,}/i.test(text)) permits.delete(login);
   }
   chatSincePromo++;
   activeSinceTick.add(e.chatterId);
+  session.messages++;
+  humanTimes.push(Date.now());
+  session.chatters.add(e.chatterId);
+  session.perUser.set(e.chatterId, (session.perUser.get(e.chatterId) || 0) + 1);
+  if (poll && /^\s*[1-9]\s*$/.test(text)) return castVote(e, text.trim());
   const v = viewer(e.chatterId, e.chatterName);
   v.messages++;
   if (Date.now() - (lastPointMsg.get(e.chatterId) || 0) > 30000) {
@@ -620,12 +750,92 @@ async function onMessage(e) {
   if (text.includes('?') && text.length >= 12) answer(e, text).catch(() => {});
 }
 
+// ---------- Réglages automatiques du chat (mode lent, émotes seulement, raid haineux) ----------
+const AM = tw.autoModes;
+const msgTimes = [];
+const sanctionTimes = [];
+const newcomers = [];
+const autoOn = {};
+async function chatMode(key, on, settings, untilMs, notice, endNotice) {
+  if (autoOn[key]) return;
+  const current = await asBot((ctx) => ctx.chat.getSettings(channelId)).catch(() => null);
+  if (current && on(current)) return; // déjà activé à la main : on n'y touche pas
+  const ok = await asBot((ctx) => ctx.chat.updateSettings(channelId, settings.enable))
+    .then(() => true)
+    .catch((err) => (console.error(`Mode du chat (${key}) : ${err.message}`), false));
+  if (!ok) return;
+  autoOn[key] = true;
+  say(notice);
+  discordLog(`auto ${key}`, [{ name: 'Why', value: notice }], 0x3498db);
+  setTimeout(async () => {
+    await asBot((ctx) => ctx.chat.updateSettings(channelId, settings.disable)).catch(() => {});
+    autoOn[key] = false;
+    if (endNotice) say(endNotice);
+  }, untilMs);
+}
+const prune = (arr, ms) => {
+  while (arr.length && Date.now() - arr[0] > ms) arr.shift();
+};
+function trackRate() {
+  msgTimes.push(Date.now());
+  prune(msgTimes, 10000);
+  if (msgTimes.length > AM.slowAtMessages)
+    chatMode('slow mode', (c) => c.slowModeEnabled, { enable: { slowModeEnabled: true, slowModeDelay: AM.slowDelaySeconds }, disable: { slowModeEnabled: false } }, AM.slowMinutes * 60000,
+      `🐢 Chat is on fire! Slow mode (${AM.slowDelaySeconds}s) for ${AM.slowMinutes} minutes so everyone can be read.`, '🐇 Slow mode is off. Enjoy!');
+}
+// Vague de spam : plusieurs sanctions en peu de temps, venant d'au moins 3 personnes différentes
+function checkSpamWave(force = false) {
+  while (sanctionTimes.length && Date.now() - sanctionTimes[0].t > AM.spamWaveSeconds * 1000) sanctionTimes.shift();
+  const people = new Set(sanctionTimes.map((x) => x.user)).size;
+  if (force || (sanctionTimes.length >= AM.spamWaveSanctions && people >= 3))
+    chatMode('emote-only', (c) => c.emoteOnlyModeEnabled, { enable: { emoteOnlyModeEnabled: true }, disable: { emoteOnlyModeEnabled: false } }, AM.emoteOnlySeconds * 1000,
+      `🛑 Spam wave detected: emote-only mode for ${AM.emoteOnlySeconds} seconds while it calms down.`, '✅ Chat is open again. Thanks for keeping it clean!');
+}
+// Âge du compte, demandé une seule fois par personne
+const ages = new Map();
+async function isYoungAccount(userId) {
+  if (!ages.has(userId)) {
+    const u = await api.users.getUserById(userId).catch(() => null);
+    const days = u ? (Date.now() - u.creationDate.getTime()) / 86400000 : 999;
+    ages.set(userId, days);
+    if (days < 7) {
+      newcomers.push(Date.now());
+      prune(newcomers, AM.raidWindowSeconds * 1000);
+      if (newcomers.length >= AM.raidNewAccounts) {
+        chatMode('raid shield', (c) => c.followerOnlyModeEnabled, { enable: { followerOnlyModeEnabled: true, followerOnlyModeDelay: AM.raidFollowersOnlyMinutes }, disable: { followerOnlyModeEnabled: false } }, AM.raidLockMinutes * 60000,
+          `🛡️ Lots of brand-new accounts at once: chat is for followers of ${AM.raidFollowersOnlyMinutes}+ minutes for a while. Real viewers: just hit Follow and wait a bit 💜`, '🛡️ Raid shield off. Welcome everyone!');
+        checkSpamWave(true);
+      }
+    }
+  }
+  return ages.get(userId) < tw.newAccountDays;
+}
+
+// ---------- Statistiques du live ----------
+let session = newSession();
+function newSession() {
+  return { messages: 0, chatters: new Set(), perUser: new Map(), follows: 0, sanctions: 0 };
+}
+function liveSummary(stream) {
+  const top = [...session.perUser.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => `${viewers[id]?.name || id} (${n})`);
+  discordLog('end of live', [
+    { name: 'Title', value: stream.title || '—' },
+    { name: 'Duration', value: fmtDuration(Date.now() - stream.startDate.getTime()), inline: true },
+    { name: 'Messages', value: session.messages, inline: true },
+    { name: 'Chatters', value: session.chatters.size, inline: true },
+    { name: 'New followers', value: session.follows, inline: true },
+    { name: 'Sanctions', value: session.sanctions, inline: true },
+    { name: 'Top chatters', value: top.join(', ') || '—' },
+  ], 0x9146ff);
+}
+
 // ---------- Follows, raids, abonnements ----------
 let followBatch = [];
 let followTimer = null;
 function onFollow(f) {
   if (!tw.welcomeFollowers) return;
   addPoints(f.userId, f.userName, P.follow);
+  session.follows++;
   if (!live) return;
   followBatch.push(f.userDisplayName);
   if (followTimer) return;
@@ -677,8 +887,14 @@ async function applyChannelSafety() {
 async function liveTick() {
   const s = await api.streams.getStreamByUserId(channelId).catch(() => undefined);
   if (s === undefined) return;
-  if (s && !live) console.log(`🔴 Live : ${s.title}`);
-  if (!s && live) console.log('⚫ Fin du live');
+  if (s && !live) {
+    console.log(`🔴 Live : ${s.title}`);
+    session = newSession();
+  }
+  if (!s && live) {
+    console.log('⚫ Fin du live');
+    liveSummary(live);
+  }
   live = s;
 }
 
@@ -704,7 +920,8 @@ async function main() {
   setInterval(liveTick, 60000);
   setInterval(feedTick, 60000);
   setInterval(pointsTick, P.tickMinutes * 60000);
-  setInterval(() => promoTick().catch(() => {}), tw.promo.everyMinutes * 60000);
+  scheduleNext();
+  setInterval(() => promoTick().catch(() => {}), 15000);
   applyChannelSafety();
   console.log(`Connecté en tant que ${botLogin} sur le chat Twitch de ${channelLogin}${live ? ' (en live)' : ''}`);
   console.log(`✅ Twitch : modération, FAQ${ai.enabled() ? ' + IA' : ''}, promo, ${P.name}, jeux, ${Object.keys(customs).length} commandes perso`);

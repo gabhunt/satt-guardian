@@ -350,7 +350,9 @@ module.exports = {
     answerQuestions: true,
     autoAnswerMinScore: 0.6, // FAQ : seuil pour répondre sans qu'on l'ait demandé
     // Promotion pendant les lives : un message toutes les N minutes s'il y a eu assez de messages dans le chat
-    promo: { everyMinutes: 12, minChatMessages: 4, announceNews: true },
+    // Environ toutes les 2 min 30 (± 20 s pour faire naturel), seulement si des humains ont parlé entre-temps,
+    // jamais pendant un sondage, un quiz ou un concours, et le bot ne dépasse jamais la moitié des messages humains.
+    promo: { everySeconds: 150, jitterSeconds: 20, minChatMessages: 3, quietAfterBotSeconds: 45, maxBotShare: 0.5, announceNews: true },
     welcomeFollowers: true,
     thankRaids: true,
     // Liens courts des commandes !x, !youtube…
@@ -364,6 +366,24 @@ module.exports = {
       nocrypto: 'https://satt.com/no-crypto',
       create: 'https://satt.com/create',
     },
+    // Le bot règle le chat tout seul selon l'ambiance, puis remet tout comme avant
+    autoModes: {
+      slowAtMessages: 25, // plus de 25 messages en 10 s → mode lent
+      slowDelaySeconds: 3,
+      slowMinutes: 2,
+      spamWaveSanctions: 4, // 4 sanctions en 20 s → émotes seulement
+      spamWaveSeconds: 20,
+      emoteOnlySeconds: 60,
+      raidNewAccounts: 5, // 5 comptes récents qui parlent pour la 1re fois en 60 s → raid haineux probable
+      raidWindowSeconds: 60,
+      raidFollowersOnlyMinutes: 10, // pendant le raid : réservé aux followers depuis 10 min
+      raidLockMinutes: 10,
+    },
+    // Personnes mal intentionnées
+    newAccountDays: 3, // compte créé il y a moins de 3 jours : plus de deuxième chance
+    newAccountTimeoutSeconds: 10 * 60,
+    impersonation: /satt.*(support|admin|team|official|officiel|help|staff|mod|airdrop|giveaway|wallet)|(support|admin|team|official|help|staff|airdrop|giveaway|wallet).*satt/i,
+    pollSeconds: 90,
     // Points de fidélité (virtuels, sans valeur) : gagnés en regardant et en participant, pour les jeux et le classement
     points: { name: 'SaTT points', perTick: 10, activeBonus: 5, tickMinutes: 5, perMessage: 1, follow: 50, sub: 300, perBit: 1, triviaWin: 100, startBalance: 0 },
     games: { cooldownMs: 20000, minBet: 10, duelTimeoutMs: 60000, triviaSeconds: 45 },
